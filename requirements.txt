@@ -1,0 +1,7 @@
+flask>=3.0,<4
+flask-sqlalchemy>=3.0,<4
+flask-login>=0.6,<1
+flask-wtf>=1.2,<2
+flask-migrate>=4.0,<5
+bcrypt>=4.0,<5
+email-validator>=2.0,<3

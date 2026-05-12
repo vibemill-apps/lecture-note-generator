@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}My Lectures - LectureLens{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-plus-circle"></i> Add New Lecture Recording
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('new_note') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.title.label(class="form-label") }}
+                        {{ form.title(class="form-control", placeholder="e.g., CS101 - Lecture 3: Data Structures") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.raw_notes.label(class="form-label") }}
+                        {{ form.raw_notes(class="form-control", rows="4", placeholder="Paste your messy lecture notes here... The AI will extract key concepts, definitions, and practice questions.") }}
+                    </div>
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if notes %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for note in notes %}
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-book"></i> {{ note.title }}</span>
+                <small class="text-muted">{{ note.created_at.strftime('%b %d, %Y') }}</small>
+            </div>
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Key Concepts</h6>
+                <div class="mb-2">
+                    {% set concepts = note.key_concepts | from_json %}
+                    {% if concepts %}
+                        {% for concept in concepts[:5] %}
+                        <span class="badge-concept">{{ concept }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span class="text-muted small">No concepts extracted yet.</span>
+                    {% endif %}
+                </div>
+                <h6 class="card-subtitle mb-2 text-muted">Definitions ({{ (note.definitions | from_json) | length }})</h6>
+                <h6 class="card-subtitle mb-2 text-muted">Questions ({{ (note.practice_questions | from_json) | length }})</h6>
+                <hr>
+                <div class="study-guide small">
+                    {{ note.generated_notes[:200] }}{% if note.generated_notes|length > 200 %}...{% endif %}
+                </div>
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <form method="POST" action="{{ url_for('regenerate_study_guide', note_id=note.id) }}" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-repeat"></i> Regenerate</button>
+                </form>
+                <form method="POST" action="{{ url_for('delete_note', note_id=note.id) }}" class="d-inline" onsubmit="return confirm('Delete this lecture note?');">
+                    <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-journal-text" style="font-size: 4rem; color: var(--muted);"></i>
+    <h4 class="mt-3 text-muted">No lecture notes yet</h4>
+    <p class="text-muted">Add your first lecture recording above and let AI turn it into a study guide!</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+// Auto-dismiss flash messages after 5 seconds
+setTimeout(() => {
+    document.querySelectorAll('.flash-messages .alert').forEach(el => {
+        let bsAlert = new bootstrap.Alert(el);
+        bsAlert.close();
+    });
+}, 5000);
+</script>
+{% endblock %}
